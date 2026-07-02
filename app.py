@@ -130,11 +130,11 @@ def home():
     timetable = []
 
     rating = "☆☆☆☆☆"
-    recommend = "영양 정보를 불러오지 못했습니다."
+    recommend = "영양 정보를 불러오지 못했습니다."  
     analysis = ["급식 정보가 없습니다."]
 
     popular_message = ""
-
+    key_player = "추천 메뉴 없음"
     # ===============================
     # 시간표 조회
     # ===============================
@@ -190,8 +190,19 @@ def home():
         data = response.json()
 
         meal = data["mealServiceDietInfo"][1]["row"][0]["DDISH_NM"]
-
+        meal_items = meal.split("<br>")
+        key_player = meal_items[-1] if len(meal_items) > 0 else "추천 메뉴 없음"
         meal = meal.replace("<br/>", "<br>")
+        # ===============================
+        # Key Player (마지막 메뉴 정확 추출)
+        # ===============================
+
+        import re
+
+        meal_items = re.split(r"<br\s*/?>", meal)  # 핵심 수정
+        meal_items = [m.strip() for m in meal_items if m.strip()]
+
+        key_player = meal_items[-1] if meal_items else "추천 메뉴 없음"
 
         nutrition = data["mealServiceDietInfo"][1]["row"][0]["NTR_INFO"]
 
@@ -252,17 +263,52 @@ def home():
     # ===============================
 
     slogans = {
-        0: "💪 월요일! 한 주의 시작입니다. 아침도 점심도 꼭 챙겨 먹어요!",
-        1: "📖 화요일! 꾸준함이 실력을 만듭니다. 급식도 공부의 일부입니다.",
-        2: "🍚 수요일! 체력이 집중력을 만듭니다. 오늘 급식은 꼭 먹어요!",
-        3: "🔥 목요일! 시험이 가까워질수록 건강이 경쟁력입니다.",
-        4: "🎉 금요일! 이번 주도 수고했어요. 맛있는 급식으로 마무리해요!",
-        5: "😄 토요일! 휴식도 공부만큼 중요합니다.",
-        6: "☀️ 일요일! 내일을 위해 충분히 쉬고 식사도 규칙적으로!"
+        0: "💪 월요일! 한 주의 시작입니다. 아침도 점심도 꼭 챙겨 먹어요!\n",
+        1: "📖 화요일! 꾸준함이 실력을 만듭니다. 급식도 공부의 일부입니다.\n",
+        2: "🍚 수요일! 체력이 집중력을 만듭니다. 오늘 급식은 꼭 먹어요!\n",
+        3: "🔥 목요일! 시험이 가까워질수록 건강이 경쟁력입니다.\n",
+        4: "🎉 금요일! 이번 주도 수고했어요. 맛있는 급식으로 마무리해요!\n",
+        5: "😄 토요일! 휴식도 공부만큼 중요합니다.\n",
+        6: "☀️ 일요일! 내일을 위해 충분히 쉬고 식사도 규칙적으로!\n"
     }
-
+    extra_slogan = ""
     today_slogan = slogans[today.weekday()]
+    # ===============================
+    # 추가 슬로건 (행동 유도)
+    # ===============================
 
+    extra_slogan = ""
+    weekday = today.weekday()
+
+    # 수요일 (맛 강조)
+    if weekday == 2:
+        extra_slogan += "🍚 수요일은 맛있는 급식이 나오는 날! 오늘은 다 먹자!\n"
+
+    # 수/목 체육
+    if weekday in [2, 3]:
+        extra_slogan += "🏃 체육이 있는 날이라 에너지 소비가 많습니다. 급식 필수!\n"
+
+    # 월~목 7교시
+    if weekday in [1, 2, 3]:
+        extra_slogan += "⚡ 7교시 수업으로 지칠 수 있는 날입니다. 급식으로 회복하세요!\n"
+    today_slogan += "\n\n🔥 오늘의 Key Player: " + key_player
+    today_slogan += "\n👉 오늘 이 메뉴는 꼭 챙기세요!"
+    today_slogan += "\n\n" + extra_slogan
+    weekday = today.weekday()
+
+    
+
+    # 수요일 강조
+    if weekday == 2:
+        extra_slogan += "🍚 수요일은 맛있는 메뉴가 많은 날! 오늘은 꼭 다 먹는 날!\n"
+
+    # 화 / 수 / 목 (7교시 에너지)
+    if weekday in [1, 2, 3]:
+        extra_slogan += "⚡ 7교시 수업이 있는 날입니다. 급식으로 에너지를 채우세요!\n"
+
+    # 목요일 체육 강조
+    if weekday == 3:
+        extra_slogan += "🏃 목요일은 체육 활동이 있는 날입니다. 급식은 필수입니다!\n"
     # ===============================
     # 시험기간 특별 메시지
     # ===============================
@@ -298,7 +344,8 @@ def home():
         d_day=d_day,
         exam_message=exam_message,
 
-        today_slogan=today_slogan
+        today_slogan=today_slogan,
+        key_player=key_player
     )
 
 
